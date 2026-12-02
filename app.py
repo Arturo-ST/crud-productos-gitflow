@@ -3,6 +3,7 @@ from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 from http.cookies import SimpleCookie
 from urllib.parse import urlsplit
+from contextlib import contextmanager
 import json
 import mimetypes
 import sqlite3
@@ -20,10 +21,16 @@ VALID_PASSWORD = "Admin123*"
 SESSIONS = set()
 
 
+@contextmanager
 def connection():
     db = sqlite3.connect(DB_PATH)
     db.row_factory = sqlite3.Row
-    return db
+
+    try:
+        with db:
+            yield db
+    finally:
+        db.close()
 
 
 def initialize():
